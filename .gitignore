@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Expense Tracker - private files
+*.env
+!.env.example
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded settlement proofs
+backened/uploads/
+
+# VS Code settings
+.vscode/
