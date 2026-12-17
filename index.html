@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXPENSE TRACKER</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Your Own Expense <br>TrackingMind</h2>
+    <a href="#">Dashboard</a>
+    <a href="#">Transactions</a>
+    <a href="#">Budgets</a>
+    <a href="#">Reports</a>
+    <a href="#">Settings</a>
+</div>
+
+<div class="main">
+    <h1>Dashboard</h1>
+    <p>Welcome back! Here's your financial overview.</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Balance</h3>
+            <h2 id="balance">₹25,000</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Income</h3>
+            <h2 id="income">₹30,000</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <h2 id="expense">₹5,000</h2>
+        </div>
+    </div>
+
+    
+<div class="transactions">
+
+    <h2>Recent Transactions</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="transactionList">
+        </tbody>
+    </table>
+
+</div>
+
+    <div class="add">
+        <h2>Add Transaction</h2>
+
+
+<form id="transactionForm">
+
+    <tbody id="transactionList">
+</tbody>
+
+    <input
+        type="text"
+        id="name"
+        placeholder="Transaction Name"
+        required
+    >
+
+    <select id="type" required>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+    </select>
+
+    <input
+        type="text"
+        id="category"
+        placeholder="Enter any category"
+        required
+    >
+
+    <input
+        type="number"
+        id="amount"
+        placeholder="Amount"
+        min="0.01"
+        step="0.01"
+        required
+    >
+
+    <input
+        type="date"
+        id="date"
+        required
+    >
+
+    <button type="submit">Add Transaction</button>
+
+</form>
+    </div>
+</div>
+
+<div class="settings">
+    <h2>Settings</h2>
+
+    <div class="settings-option">
+        <span>Account</span>
+        <a href="/profile">Edit Profile</a>
+    </div>
+
+    <div class="settings-option">
+        <span>Security</span>
+        <a href="/change-password">Change Password</a>
+    </div>
+
+    <div class="settings-option">
+        <span>Logout</span>
+
+        <form action="/logout" method="POST">
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
