@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reports - Expense Tracker{% endblock %}
+
+{% block content %}
+
+<h1>Financial Reports</h1>
+<p>Analyse your income and expenses over a selected period.</p>
+
+<div class="transactions">
+    <h2>Select Report Period</h2>
+
+    <form id="reportFilterForm">
+        <label for="startDate">Start Date</label>
+        <input type="date" id="startDate" required>
+
+        <label for="endDate">End Date</label>
+        <input type="date" id="endDate" required>
+
+        <button type="submit">Generate Report</button>
+    </form>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>Total Income</h3>
+        <h2 id="reportIncome">₹0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Expenses</h3>
+        <h2 id="reportExpense">₹0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Net Savings</h3>
+        <h2 id="reportSavings">₹0</h2>
+    </div>
+</div>
+
+<div class="transactions">
+    <h2>Expense Breakdown</h2>
+    <div id="reportCategoryBreakdown">
+        <p>Select a date range to generate your report.</p>
+    </div>
+</div>
+
+<div class="transactions">
+    <h2>Transaction Report</h2>
+
+    <button type="button" id="downloadReport">
+        Download CSV
+    </button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+
+        <tbody id="reportTransactionList"></tbody>
+    </table>
+</div>
+
+{% endblock %}

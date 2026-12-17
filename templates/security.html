@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Security{% endblock %}
+
+{% block title %}Security - Expense Tracker{% endblock %}
+
+{% block content %}
+
+<h1>Security</h1>
+<p>Manage your account password and security.</p>
+
+<div class="card">
+
+    <h2>Change Password</h2>
+
+    {% if message %}
+        {% if message_type == 'success' %}
+            <p style="color: green;">{{ message }}</p>
+        {% else %}
+            <p style="color: red;">{{ message }}</p>
+        {% endif %}
+    {% endif %}
+
+    <form action="{{ url_for('security_page') }}" method="POST">
+
+        <input
+        type="hidden"
+        name="csrf_token"
+        value="{{ csrf_token() }}"
+        >
+
+        <label>Current Password</label>
+        <input
+            type="password"
+            name="current_password"
+            placeholder="Enter current password"
+            required
+        >
+
+        <label>New Password</label>
+        <input
+            type="password"
+            name="new_password"
+            placeholder="Enter new password"
+            minlength="8"
+            required
+        >
+
+        <label>Confirm New Password</label>
+        <input
+            type="password"
+            name="confirm_password"
+            placeholder="Confirm new password"
+            minlength="8"
+            required
+        >
+
+        <button type="submit" class="primary-btn">
+            Update Password
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('settings_page') }}">Back to Settings</a>
+
+</div>
+
+{% endblock %}

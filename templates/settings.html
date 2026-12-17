@@ -1,0 +1,233 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Settings{% endblock %}
+{% block title %}Settings - Expense Tracker{% endblock %}
+
+{% block content %}
+
+<style>
+.settings-page {
+    width: 100%;
+    max-width: 950px;
+}
+
+.settings-heading {
+    margin-bottom: 28px;
+}
+
+.settings-heading h1 {
+    color: #292524;
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+.settings-heading p {
+    color: #78716c;
+    margin: 0;
+}
+
+.settings-list {
+    display: grid;
+    gap: 20px;
+}
+
+.settings-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #ffffff;
+    border: 1px solid #eee5d2;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(41,37,36,0.04);
+    transition: 0.2s ease;
+}
+
+.settings-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(41,37,36,0.07);
+}
+
+.settings-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 14px;
+    font-size: 26px;
+}
+
+.settings-account-icon {
+    background: #FEF3C7;
+}
+
+.settings-security-icon {
+    background: #DCFCE7;
+}
+
+.settings-logout-icon {
+    background: #FEE2E2;
+}
+
+.settings-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-card-info h2 {
+    color: #292524;
+    font-size: 19px;
+    margin: 0 0 7px;
+}
+
+.settings-card-info p {
+    color: #78716c;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.settings-action {
+    flex-shrink: 0;
+}
+
+.settings-action a,
+.settings-action button {
+    display: inline-block;
+    padding: 11px 19px;
+    border: none;
+    border-radius: 9px;
+    background: #292524;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.settings-action a:hover {
+    background: #D97706;
+}
+
+.settings-action button {
+    background: #DC5555;
+}
+
+.settings-action button:hover {
+    background: #B91C1C;
+}
+
+.settings-logout-card {
+    border-color: #F3DADA;
+}
+
+@media(max-width: 600px) {
+    .settings-heading h1 {
+        font-size: 25px;
+    }
+
+    .settings-card {
+        padding: 18px;
+        gap: 13px;
+        flex-wrap: wrap;
+    }
+
+    .settings-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+    }
+
+    .settings-card-info {
+        flex-basis: calc(100% - 65px);
+    }
+
+    .settings-action {
+        width: 100%;
+        padding-left: 61px;
+    }
+}
+</style>
+
+<div class="settings-page">
+
+    <div class="settings-heading">
+        <h1>Settings</h1>
+        <p>Manage your account, security and preferences.</p>
+    </div>
+
+    <div class="settings-list">
+
+        <!-- Account -->
+        <div class="settings-card">
+
+            <div class="settings-icon settings-account-icon">
+                👤
+            </div>
+
+            <div class="settings-card-info">
+                <h2>Account Settings</h2>
+                <p>Update your name, username, email and phone number.</p>
+            </div>
+
+            <div class="settings-action">
+                <a href="{{ url_for('account_page') }}">
+                    Open Account →
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Security -->
+        <div class="settings-card">
+
+            <div class="settings-icon settings-security-icon">
+                🔒
+            </div>
+
+            <div class="settings-card-info">
+                <h2>Security & Password</h2>
+                <p>Change your password and manage your account security.</p>
+            </div>
+
+            <div class="settings-action">
+                <a href="{{ url_for('security_page') }}">
+                    Open Security →
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Logout -->
+        <div class="settings-card settings-logout-card">
+
+            <div class="settings-icon settings-logout-icon">
+                🚪
+            </div>
+
+            <div class="settings-card-info">
+                <h2>Logout</h2>
+                <p>Sign out of your account securely.</p>
+            </div>
+
+            <div class="settings-action">
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                    <button type="submit">
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

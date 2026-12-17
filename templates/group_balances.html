@@ -1,0 +1,607 @@
+
+{% extends "base.html" %}
+
+{% block title %}Group Balances - {{ group.group_name }}{% endblock %}
+{% block page_heading %}Group Balances{% endblock %}
+
+{% block content %}
+
+<style>
+    .balance-page {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .balance-hero {
+        background: linear-gradient(120deg, #292524, #57534e);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+        margin-bottom: 22px;
+    }
+
+    .balance-hero h2 {
+        margin: 0 0 8px;
+        font-size: 27px;
+        color: #fbbf24;
+    }
+
+    .balance-hero p {
+        margin: 0;
+        color: #e7e5e4;
+    }
+
+    .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    .overview-card {
+        background: white;
+        border: 1px solid #eee5d2;
+        border-radius: 14px;
+        padding: 21px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.035);
+    }
+
+    .overview-card small {
+        display: block;
+        color: #78716c;
+        margin-bottom: 10px;
+    }
+
+    .overview-card strong {
+        font-size: 23px;
+        color: #292524;
+    }
+
+    .section-heading {
+        color: #a84e0b;
+        font-size: 22px;
+        margin: 30px 0 17px;
+    }
+
+    .member-card {
+        background: white;
+        border: 1px solid #eee5d2;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.035);
+    }
+
+    .member-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .member-name {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .member-avatar {
+        width: 43px;
+        height: 43px;
+        border-radius: 50%;
+        background: #fff1cf;
+        color: #a84e0b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+    }
+
+    .member-name h3 {
+        margin: 0;
+        color: #292524;
+        font-size: 19px;
+    }
+
+    .member-tag {
+        background: #fff7e6;
+        color: #a84e0b;
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .member-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .stat-box {
+        background: #faf9f6;
+        border: 1px solid #eeeae2;
+        padding: 16px;
+        border-radius: 11px;
+    }
+
+    .stat-box small {
+        display: block;
+        color: #78716c;
+        margin-bottom: 8px;
+    }
+
+    .stat-box strong {
+        font-size: 19px;
+        color: #292524;
+    }
+
+    .balance-status {
+        padding: 15px 17px;
+        margin-top: 17px;
+        border-radius: 11px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .receive {
+        background: #ecfdf3;
+        color: #15803d;
+    }
+
+    .pay {
+        background: #fff1f1;
+        color: #dc2626;
+    }
+
+    .settled {
+        background: #f5f5f4;
+        color: #57534e;
+    }
+
+    .member-section {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #eeeae2;
+    }
+
+    .member-section h4 {
+        color: #a84e0b;
+        margin: 0 0 15px;
+        font-size: 17px;
+    }
+
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 11px;
+    }
+
+    .category-box {
+        background: #fffbf2;
+        border: 1px solid #f3e8ce;
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .category-box span {
+        color: #57534e;
+    }
+
+    .category-box strong {
+        color: #a84e0b;
+        white-space: nowrap;
+    }
+
+    .expense-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0eee9;
+    }
+
+    .expense-row:last-child {
+        border-bottom: none;
+    }
+
+    .expense-info strong {
+        display: block;
+        color: #292524;
+        margin-bottom: 5px;
+    }
+
+    .expense-info small {
+        color: #78716c;
+        line-height: 1.6;
+    }
+
+    .expense-price {
+        color: #a84e0b;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .empty-message {
+        padding: 15px;
+        border-radius: 10px;
+        background: #faf9f6;
+        color: #78716c;
+    }
+
+    .back-button {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 9px;
+        background: #292524;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    .back-button:hover {
+        background: #44403c;
+        color: white;
+    }
+
+    @media(max-width: 700px) {
+        .overview-grid,
+        .member-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .balance-hero,
+        .member-card {
+            padding: 18px;
+        }
+
+        .expense-row {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="balance-page">
+
+    <!-- Group Header -->
+    <div class="balance-hero">
+        <h2>{{ group.group_name }}</h2>
+        <p>
+            Your group's complete spending and member contribution overview.
+        </p>
+    </div>
+
+    <!-- Overall Group Summary -->
+    {% set totals = namespace(paid=0, count=0) %}
+
+    {% for item in member_balances %}
+        {% set totals.paid = totals.paid + item.paid %}
+        {% set totals.count = totals.count + (item.paid_expenses|length) %}
+    {% endfor %}
+
+    <div class="overview-grid">
+
+        <div class="overview-card">
+            <small>Total Group Spending</small>
+            <strong>₹{{ "%.2f"|format(totals.paid) }}</strong>
+        </div>
+
+        <div class="overview-card">
+            <small>Total Shared Expenses</small>
+            <strong>{{ totals.count }}</strong>
+        </div>
+
+        <div class="overview-card">
+            <small>Total Members</small>
+            <strong>{{ member_balances|length }}</strong>
+        </div>
+
+    </div>
+
+    <h2 class="section-heading">Member Contributions</h2>
+
+    {% if member_balances %}
+
+        {% for item in member_balances %}
+
+        <div class="member-card">
+
+            <!-- Member Heading -->
+            <div class="member-top">
+
+                <div class="member-name">
+                    <div class="member-avatar">
+                        {{ item.member.user.full_name[:1]|upper }}
+                    </div>
+
+                    <h3>{{ item.member.user.full_name }}</h3>
+                </div>
+
+                <span class="member-tag">GROUP MEMBER</span>
+
+            </div>
+
+            <!-- Financial Summary -->
+            <div class="member-stats">
+
+                <div class="stat-box">
+                    <small>Total Amount Paid</small>
+                    <strong>₹{{ "%.2f"|format(item.paid) }}</strong>
+                </div>
+
+                <div class="stat-box">
+                    <small>Personal Expense Share</small>
+                    <strong>₹{{ "%.2f"|format(item.share) }}</strong>
+                </div>
+
+                <div class="stat-box">
+                    <small>Expenses Paid</small>
+                    <strong>{{ item.paid_expenses|length }}</strong>
+                </div>
+
+            </div>
+
+            <!-- Balance Status -->
+            {% if item.balance > 0 %}
+
+            <div class="balance-status receive">
+                <span>Amount to Receive</span>
+                <span>₹{{ "%.2f"|format(item.balance) }}</span>
+            </div>
+
+            {% elif item.balance < 0 %}
+
+            <div class="balance-status pay">
+                <span>Amount to Pay</span>
+                <span>₹{{ "%.2f"|format(item.balance|abs) }}</span>
+            </div>
+
+            {% else %}
+
+            <div class="balance-status settled">
+                <span>Account Status</span>
+                <span>Settled Up</span>
+            </div>
+
+            {% endif %}
+
+            <!-- Category Breakdown -->
+            <div class="member-section">
+
+                <h4>Where Did They Spend?</h4>
+
+                {% if item.category_totals %}
+
+                <div class="category-grid">
+
+                    {% for category, amount in item.category_totals.items() %}
+
+                    <div class="category-box">
+                        <span>{{ category }}</span>
+                        <strong>₹{{ "%.2f"|format(amount) }}</strong>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="empty-message">
+                    This member has not paid for any group expenses yet.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Individual Expenses -->
+            <div class="member-section">
+
+                <h4>Expenses Paid by {{ item.member.user.full_name }}</h4>
+
+                {% if item.paid_expenses %}
+
+                    {% for expense in item.paid_expenses %}
+
+                    <div class="expense-row">
+
+                        <div class="expense-info">
+
+                            <strong>{{ expense.category }}</strong>
+
+                            <small>
+                                {{ expense.description or "No description" }}
+                                <br>
+                                {{ expense.date.strftime("%d %b %Y") }}
+                            </small>
+
+                        </div>
+
+                        <div class="expense-price">
+                            ₹{{ "%.2f"|format(expense.amount) }}
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-message">
+                        No expenses paid by this member yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="member-card">
+            <p>No group members found.</p>
+        </div>
+
+    {% endif %}
+
+<!-- Settle Up Section -->
+<div class="balance-card" style="
+    background: #ffffff;
+    border: 1px solid #f3df9c;
+    border-radius: 12px;
+    padding: 22px;
+    margin-top: 25px;
+">
+
+    <h2 style="color: #292524; margin-bottom: 8px;">
+        Settle Up
+    </h2>
+
+    <p style="color: #78716c; margin-bottom: 20px;">
+        These are the suggested payments needed to settle all group expenses.
+    </p>
+
+    {% if settlement_suggestions %}
+
+        {% for suggestion in settlement_suggestions %}
+
+        <div style="
+            background: #FFF8E7;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        ">
+
+            <div>
+                <strong style="color: #292524;">
+                    {{ suggestion.from_member.user.full_name }}
+                </strong>
+
+                <span style="color: #78716c;">
+                    should pay
+                </span>
+
+                <strong style="color: #292524;">
+                    {{ suggestion.to_member.user.full_name }}
+                </strong>
+            </div>
+
+            <div style="
+                color: #D97706;
+                font-size: 18px;
+                font-weight: bold;
+            ">
+                ₹{{ "%.2f"|format(suggestion.amount) }}
+            </div>
+        {% if suggestion.from_member.user_id == current_user.id %}
+
+<form method="POST"
+      enctype="multipart/form-data"
+      action="{{ url_for('record_group_settlement', group_id=group.id) }}"
+      style="width: 100%; margin-top: 15px;">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <input type="hidden"
+           name="received_by"
+           value="{{ suggestion.to_member.user_id }}">
+
+    <label>Payment Amount (₹)</label>
+
+    <input type="number"
+           name="amount"
+           min="0.01"
+           max="{{ suggestion.amount }}"
+           step="0.01"
+           value="{{ suggestion.amount }}"
+           required>
+
+    <label>Payment Note</label>
+
+    <input type="text"
+           name="note"
+           maxlength="255"
+           placeholder="Example: Paid through UPI">
+
+    <label>Payment Proof (Optional)</label>
+
+    <input type="file"
+           name="proof_file"
+           accept=".png,.jpg,.jpeg,.pdf">
+
+    <small>
+        Upload a payment screenshot or receipt. Maximum size: 5 MB.
+    </small>
+
+    <button type="submit">
+        Record Payment
+    </button>
+
+</form>
+
+{% endif %}
+   
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div style="
+            background: #ecfdf5;
+            color: #166534;
+            padding: 18px;
+            border-radius: 10px;
+        ">
+            <strong>All settled!</strong>
+            <p style="margin-top: 5px;">
+                There are no outstanding payments in this group.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+    <a href="{{ url_for('group_settlement_history', group_id=group.id) }}"
+   style="
+       display: inline-block;
+       background: #292524;
+       color: white;
+       padding: 12px 20px;
+       border-radius: 8px;
+       text-decoration: none;
+       margin-top: 20px;
+   ">
+    View Settlement History
+    </a>
+
+    <a href="{{ url_for('group_details', group_id=group.id) }}"
+       class="back-button">
+        ← Back to Group
+    </a>
+
+</div>
+
+
+{% endblock %}

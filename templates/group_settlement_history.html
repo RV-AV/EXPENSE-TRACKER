@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block title %}Settlement History - {{ group.group_name }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .history-container {
+        background: #ffffff;
+        border: 1px solid #f3df9c;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 22px;
+    }
+
+    .history-card {
+        background: #fff8e7;
+        border-radius: 12px;
+        padding: 18px;
+        margin-top: 15px;
+        border: 1px solid #f3df9c;
+    }
+
+    .history-amount {
+        color: #d97706;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .proof-link {
+        display: inline-block;
+        margin-top: 12px;
+        color: #b45309;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .back-link {
+        display: inline-block;
+        background: #292524;
+        color: white;
+        padding: 11px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="history-container">
+
+    <h1>Settlement History</h1>
+
+    <p>
+        Payment records for {{ group.group_name }}.
+    </p>
+
+    {% if history %}
+
+        {% for item in history %}
+
+        <div class="history-card">
+
+            <div style="display:flex;
+                        justify-content:space-between;
+                        gap:15px;
+                        flex-wrap:wrap;">
+
+                <div>
+                    <strong>
+                        {{ item.payer.full_name if item.payer else "Unknown member" }}
+                    </strong>
+
+                    paid
+
+                    <strong>
+                        {{ item.receiver.full_name if item.receiver else "Unknown member" }}
+                    </strong>
+                </div>
+
+                <div class="history-amount">
+                    ₹{{ "%.2f"|format(item.settlement.amount) }}
+                </div>
+
+            </div>
+
+            <p style="margin-top:12px; color:#78716c;">
+                <strong>Date:</strong>
+                {{ item.settlement.payment_date.strftime("%d %b %Y, %I:%M %p") }}
+            </p>
+
+            {% if item.settlement.note %}
+                <p>
+                    <strong>Note:</strong>
+                    {{ item.settlement.note }}
+                </p>
+            {% endif %}
+
+            {% if item.proof %}
+
+                <a class="proof-link"
+                   href="{{ url_for(
+                       'download_settlement_proof',
+                       group_id=group.id,
+                       settlement_id=item.settlement.id
+                   ) }}">
+                    Download Payment Proof
+                </a>
+
+            {% else %}
+
+                <p style="color:#78716c; margin-top:12px;">
+                    No payment proof uploaded.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div style="
+            background:#fff8e7;
+            padding:20px;
+            border-radius:10px;
+            margin-top:20px;
+        ">
+            <strong>No settlements yet.</strong>
+
+            <p>
+                Recorded payments will appear here.
+            </p>
+        </div>
+
+    {% endif %}
+
+    <a class="back-link"
+       href="{{ url_for('group_balances', group_id=group.id) }}">
+        Back to Group Balances
+    </a>
+
+</div>
+
+{% endblock %}

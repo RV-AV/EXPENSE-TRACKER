@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Verify OTP - Expense Tracker</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-container">
+        <div class="auth-card">
+
+            <h1>Verify Your Email</h1>
+
+            <p class="auth-subtitle">
+                Enter the OTP sent to your registered email.
+                The OTP is valid for 5 minutes.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('verify_otp') }}"
+                  class="auth-form">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label>Enter OTP</label>
+
+                <input
+                    type="text"
+                    name="otp"
+                    placeholder="Enter 6-digit OTP"
+                    minlength="6"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    required
+                >
+
+                <button type="submit">Verify OTP</button>
+
+            </form>
+
+            <p class="auth-link">
+                Didn't receive an OTP?
+                <a href="{{ url_for('forgot_password') }}">Request a new OTP</a>
+            </p>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,214 @@
+
+{% extends "base.html" %}
+
+{% block title %}Expense Details - Expense Tracker{% endblock %}
+
+{% block page_heading %}Expense Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .detail-heading {
+        margin-bottom: 22px;
+    }
+
+    .detail-heading h1 {
+        color: #a84e0b;
+        margin-bottom: 6px;
+    }
+
+    .detail-heading p {
+        color: #78716c;
+    }
+
+    .expense-summary {
+        background: #fffdf8;
+        border: 1px solid #f0dfb8;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+    }
+
+    .expense-summary-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .expense-summary h2 {
+        margin: 0 0 8px;
+        color: #292524;
+    }
+
+    .expense-total {
+        font-size: 25px;
+        font-weight: 700;
+        color: #a84e0b;
+    }
+
+    .expense-meta {
+        color: #78716c;
+        margin-top: 18px;
+        line-height: 1.9;
+    }
+
+    .split-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .split-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 17px;
+        border: 1px solid #eee5d2;
+        border-radius: 10px;
+        background: #fffdf8;
+    }
+
+    .split-card h3 {
+        margin: 0 0 5px;
+        color: #292524;
+        font-size: 16px;
+    }
+
+    .split-card p {
+        margin: 0;
+        color: #78716c;
+        font-size: 13px;
+    }
+
+    .split-amount {
+        color: #a84e0b;
+        font-size: 18px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .detail-back-btn {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 11px 18px;
+        border-radius: 8px;
+        background: #292524;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .detail-back-btn:hover {
+        background: #44403c;
+        color: white;
+    }
+
+    .empty-splits {
+        padding: 20px;
+        background: #fffbf2;
+        border: 1px dashed #e8d5a8;
+        border-radius: 10px;
+        color: #78716c;
+    }
+</style>
+
+<div class="detail-heading">
+    <h1>{{ expense.category }}</h1>
+    <p>Expense details for the group {{ group.group_name }}.</p>
+</div>
+
+<!-- Expense Summary -->
+<div class="card">
+
+    <h2>Expense Summary</h2>
+
+    <div class="expense-summary">
+
+        <div class="expense-summary-top">
+
+            <div>
+                <h2>{{ expense.category }}</h2>
+                <p>{{ expense.description or "No description added." }}</p>
+            </div>
+
+            <div class="expense-total">
+                ₹{{ "%.2f"|format(expense.amount) }}
+            </div>
+
+        </div>
+
+        <div class="expense-meta">
+
+            <div>
+                <strong>Date:</strong>
+                {{ expense.date.strftime("%d %B %Y") }}
+            </div>
+
+            <div>
+                <strong>Paid by:</strong>
+                {{ creator.full_name if creator else "Unknown" }}
+            </div>
+
+            <div>
+                <strong>Group:</strong>
+                {{ group.group_name }}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Member Expense Balances -->
+<div class="card">
+
+    <h2>Member Expense Balances</h2>
+
+    <p style="color:#78716c;">
+        See how much each member is responsible for in this expense.
+    </p>
+
+    {% if split_details %}
+
+        <div class="split-list">
+
+            {% for item in split_details %}
+
+            <div class="split-card">
+
+                <div>
+                    <h3>{{ item.user.full_name }}</h3>
+                    <p>Individual expense share</p>
+                </div>
+
+                <div class="split-amount">
+                    ₹{{ "%.2f"|format(item.share_amount) }}
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-splits">
+            No member splits are available for this expense.
+        </div>
+
+    {% endif %}
+
+</div>
+
+<a
+    href="{{ url_for('group_details', group_id=group.id) }}"
+    class="detail-back-btn"
+>
+    ← Back to Group
+</a>
+
+{% endblock %}

@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <script>
+(function () {
+    const originalFetch = window.fetch;
+
+    window.fetch = function (resource, options = {}) {
+        const method = (options.method || "GET").toUpperCase();
+
+        if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+            const token = document.querySelector(
+                'meta[name="csrf-token"]'
+            )?.content;
+
+            if (token) {
+                const headers = new Headers(options.headers || {});
+                headers.set("X-CSRFToken", token);
+
+                options = {
+                    ...options,
+                    headers: headers
+                };
+            }
+        }
+
+        return originalFetch.call(this, resource, options);
+    };
+})();
+</script>
+
+    <title>{% block title %}Your Own Expense TrackingMind{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('css') }}">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Mobile Sidebar Overlay -->
+        <button
+            type="button"
+            class="sidebar-overlay"
+            id="sidebarOverlay"
+            aria-label="Close navigation menu">
+        </button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="mobileSidebar">
+
+            <div class="brand">
+                <h2>Your Own Expense</h2>
+                <span>TrackingMind</span>
+            </div>
+
+            <!-- Mobile Close Button -->
+            <button
+                type="button"
+                class="sidebar-close"
+                id="sidebarClose"
+                aria-label="Close menu">
+                &times;
+            </button>
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <nav class="navigation">
+
+                <a href="{{ url_for('home') }}"
+                   class="{% if request.endpoint == 'home' %}active{% endif %}">
+                    <span>⌂</span> Dashboard
+                </a>
+
+                <a href="{{ url_for('transactions_page') }}"
+                   class="{% if request.endpoint == 'transactions_page' %}active{% endif %}">
+                    <span>⇄</span> Transactions
+                </a>
+
+                <a href="{{ url_for('budgets_page') }}"
+                   class="{% if request.endpoint == 'budgets_page' %}active{% endif %}">
+                    <span>▣</span> Budgets
+                </a>
+
+                <a href="{{ url_for('savings_goals_page') }}"
+                   class="{% if request.endpoint == 'savings_goals_page' %}active{% endif %}">
+                    <span>◎</span> Savings Goals
+                </a>
+
+                <a href="{{ url_for('groups_page') }}"
+                   class="{% if request.endpoint == 'groups_page' %}active{% endif %}">
+                    <span>♧</span> Group Expenses
+                </a>
+
+                <a href="{{ url_for('reports_page') }}"
+                   class="{% if request.endpoint == 'reports_page' %}active{% endif %}">
+                    <span>▤</span> Reports
+                </a>
+
+            </nav>
+
+            <!-- Account Section -->
+            <p class="menu-heading">ACCOUNT</p>
+
+            <nav class="navigation">
+
+                <a href="{{ url_for('settings_page') }}"
+                   class="{% if request.endpoint in ['settings_page', 'account_page', 'security_page'] %}active{% endif %}">
+                    <span>⚙</span> Settings
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Take control of your money.</p>
+                <small>Track • Manage • Grow</small>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+
+            <header class="topbar">
+
+                <!-- Mobile Menu Button -->
+                <button
+                    type="button"
+                    class="mobile-menu-button"
+                    id="mobileMenuButton"
+                    aria-label="Open navigation menu"
+                    aria-controls="mobileSidebar"
+                    aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div>
+                    <p class="welcome-text">PERSONAL FINANCE MANAGER</p>
+                    <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
+                </div>
+
+            </header>
+
+            <section class="page-content">
+                {% block content %}
+                {% endblock %}
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('javascript') }}"></script>
+
+    {% block extra_scripts %}
+    {% endblock %}
+
+    <!-- Mobile Sidebar Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const sidebar = document.getElementById("mobileSidebar");
+            const menuButton = document.getElementById("mobileMenuButton");
+            const closeButton = document.getElementById("sidebarClose");
+            const overlay = document.getElementById("sidebarOverlay");
+
+            function openSidebar() {
+                sidebar.classList.add("mobile-open");
+                overlay.classList.add("show");
+                menuButton.setAttribute("aria-expanded", "true");
+                document.body.classList.add("sidebar-active");
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove("mobile-open");
+                overlay.classList.remove("show");
+                menuButton.setAttribute("aria-expanded", "false");
+                document.body.classList.remove("sidebar-active");
+            }
+
+            menuButton.addEventListener("click", openSidebar);
+            closeButton.addEventListener("click", closeSidebar);
+            overlay.addEventListener("click", closeSidebar);
+
+            sidebar.querySelectorAll(".navigation a").forEach(function (link) {
+                link.addEventListener("click", closeSidebar);
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    closeSidebar();
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>

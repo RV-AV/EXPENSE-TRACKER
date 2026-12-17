@@ -1,0 +1,512 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Group Expenses{% endblock %}
+{% block title %}Group Expenses - Expense Tracker{% endblock %}
+
+{% block content %}
+
+<style>
+.groups-page {
+    width: 100%;
+}
+
+.groups-heading {
+    margin-bottom: 27px;
+}
+
+.groups-heading h1 {
+    color: #292524;
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+.groups-heading p {
+    color: #78716c;
+    margin: 0;
+}
+
+/* Common sections */
+
+.groups-section {
+    background: #ffffff;
+    border: 1px solid #eee5d2;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 23px;
+    box-shadow: 0 4px 12px rgba(41,37,36,0.04);
+}
+
+.groups-section h2 {
+    color: #292524;
+    font-size: 20px;
+    margin: 0 0 18px;
+}
+
+.groups-section-description {
+    color: #78716c;
+    font-size: 14px;
+    margin: -10px 0 20px;
+}
+
+/* Create group */
+
+.create-group-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.create-group-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.groups-page label {
+    display: block;
+    color: #44403c;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.groups-page input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #e7dfd0;
+    border-radius: 10px;
+    background: #fffdf8;
+    color: #292524;
+    font-size: 14px;
+    outline: none;
+}
+
+.groups-page input:focus {
+    border-color: #D97706;
+    box-shadow: 0 0 0 3px rgba(217,119,6,0.10);
+}
+
+.groups-page button {
+    padding: 13px 20px;
+    background: #D97706;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.groups-page button:hover {
+    background: #B45309;
+}
+
+/* Messages */
+
+.groups-message {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.groups-message.success {
+    color: #166534;
+    background: #DCFCE7;
+    border: 1px solid #BBF7D0;
+}
+
+.groups-message.error {
+    color: #991B1B;
+    background: #FEE2E2;
+    border: 1px solid #FECACA;
+}
+
+/* Group cards */
+
+.groups-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.group-card {
+    background: #fffdf8;
+    border: 1px solid #eee5d2;
+    border-radius: 14px;
+    padding: 21px;
+    min-width: 0;
+}
+
+.group-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.group-card-title {
+    margin: 0;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.group-card-title a {
+    color: #92400E;
+    text-decoration: none;
+}
+
+.group-card-title a:hover {
+    color: #D97706;
+    text-decoration: underline;
+}
+
+.group-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.group-status.created {
+    color: #166534;
+    background: #DCFCE7;
+}
+
+.group-status.joined {
+    color: #92400E;
+    background: #FEF3C7;
+}
+
+.group-id {
+    color: #78716c;
+    font-size: 13px;
+    margin: 0 0 18px;
+}
+
+/* Add member */
+
+.group-add-member {
+    padding: 17px;
+    background: #ffffff;
+    border: 1px solid #eee5d2;
+    border-radius: 11px;
+    margin-top: 18px;
+}
+
+.group-add-member h4,
+.group-members h4 {
+    color: #292524;
+    font-size: 15px;
+    margin: 0 0 14px;
+}
+
+.group-add-member form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.group-add-member button {
+    width: 100%;
+}
+
+/* Members */
+
+.group-members {
+    margin-top: 20px;
+}
+
+.group-member-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f0ece4;
+    color: #57534e;
+    font-size: 14px;
+}
+
+.group-member-row:last-child {
+    border-bottom: none;
+}
+
+.group-member-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #FEF3C7;
+    color: #92400E;
+    font-weight: 700;
+}
+
+.group-member-role {
+    color: #a8a29e;
+    font-size: 12px;
+}
+
+/* Empty state */
+
+.groups-empty {
+    padding: 35px 20px;
+    background: #FFF9EC;
+    border: 1px dashed #ead8b5;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.groups-empty-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.groups-empty h3 {
+    color: #292524;
+    margin: 0 0 8px;
+}
+
+.groups-empty p {
+    color: #78716c;
+    font-size: 14px;
+    margin: 0;
+}
+
+@media(max-width: 850px) {
+    .groups-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .groups-heading h1 {
+        font-size: 25px;
+    }
+
+    .groups-section {
+        padding: 18px;
+    }
+
+    .create-group-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .create-group-form button {
+        width: 100%;
+    }
+
+    .group-card {
+        padding: 17px;
+    }
+
+    .group-card-header {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<div class="groups-page">
+
+    <!-- Heading -->
+    <div class="groups-heading">
+        <h1>Group Expenses</h1>
+        <p>Create groups and manage shared expenses with others.</p>
+    </div>
+
+    <!-- Messages -->
+    {% if message %}
+        {% if message_type == 'success' %}
+            <div class="groups-message success">
+                {{ message }}
+            </div>
+        {% else %}
+            <div class="groups-message error">
+                {{ message }}
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- Create New Group -->
+    <div class="groups-section">
+
+        <h2>Create New Group</h2>
+        <p class="groups-section-description">
+            Start a group and share expenses with your friends.
+        </p>
+
+        <form
+            action="{{ url_for('groups_page') }}"
+            method="POST"
+            class="create-group-form"
+        >
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="create-group-field">
+                <label for="group_name">Group Name</label>
+
+                <input
+                    type="text"
+                    id="group_name"
+                    name="group_name"
+                    placeholder="Example: College Friends"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <button type="submit">
+                + Create Group
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Your Groups -->
+    <div class="groups-section">
+
+        <h2>Your Groups</h2>
+        <p class="groups-section-description">
+            View your groups and manage their members.
+        </p>
+
+        {% if groups %}
+
+            <div class="groups-list">
+
+                {% for group in groups %}
+
+                    <div class="group-card">
+
+                        <div class="group-card-header">
+
+                            <h3 class="group-card-title">
+                                <a href="{{ url_for('group_details', group_id=group.id) }}">
+                                    {{ group.group_name }}
+                                </a>
+                            </h3>
+
+                            {% if group.created_by == current_user.id %}
+                                <span class="group-status created">
+                                    Created by you
+                                </span>
+                            {% else %}
+                                <span class="group-status joined">
+                                    Joined group
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <p class="group-id">
+                            Group ID: {{ group.id }}
+                        </p>
+
+                        <!-- Add Member Form -->
+                        {% if group.created_by == current_user.id %}
+
+                            <div class="group-add-member">
+
+                                <h4>Add Group Member</h4>
+
+                                <form
+                                    action="{{ url_for('add_group_member', group_id=group.id) }}"
+                                    method="POST"
+                                >
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <div>
+                                        <label for="email-{{ group.id }}">
+                                            Member's Registered Email
+                                        </label>
+
+                                        <input
+                                            type="email"
+                                            id="email-{{ group.id }}"
+                                            name="email"
+                                            placeholder="Enter registered email address"
+                                            required
+                                        >
+                                    </div>
+
+                                    <button type="submit">
+                                        + Add Member
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- Group Members -->
+                        <div class="group-members">
+
+                            <h4>Group Members</h4>
+
+                            {% set members = group.members if group.members is defined else [] %}
+
+                            {% if members %}
+
+                                {% for member in members %}
+
+                                    <div class="group-member-row">
+
+                                        <div class="group-member-icon">
+                                            {{ member.user.full_name[0]|upper }}
+                                        </div>
+
+                                        <div>
+                                            <strong>
+                                                {{ member.user.full_name }}
+                                            </strong>
+
+                                            <div class="group-member-role">
+                                                {{ member.role|capitalize }}
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <p class="group-member-role">
+                                    Member details will appear here.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="groups-empty">
+                <div class="groups-empty-icon">👥</div>
+                <h3>No groups yet</h3>
+                <p>Create your first group above and start sharing expenses.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
